@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@crypto — Telegram Mini App</title>
+  <meta name="theme-color" content="#3390ec">
+  <link rel="icon" href="./assets/telegram.svg">
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://unpkg.com/@tonconnect/sdk@latest"></script>
+</head>
+<body class="theme-classic">
+  <header class="topbar">
+    <div class="topbar-left">
+      <img src="./assets/telegram.svg" class="logo" alt="tg" />
+      <div class="title">@crypto</div>
+    </div>
+    <div class="topbar-right">
+      <span id="wallet-label" class="chip">Not connected</span>
+      <button id="connect-btn" class="btn ghost small">Connect</button>
+      <button class="btn ghost small" id="themeBtn" title="Theme">🌙</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="screen show" id="screen-wallet" aria-label="Wallet">
+      <div class="section">
+        <div class="section-title">Гаманець</div>
+        <div class="cells">
+          <div class="cell">
+            <div class="cell-title">Баланс у додатку</div>
+            <div class="cell-value big"><span id="balTon">0</span> TON</div>
+          </div>
+          <div class="cell">
+            <div class="cell-title">TON/USD (ринок)</div>
+            <div class="cell-value big">$<span id="tonUsd">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Дії</div>
+        <div class="cells">
+          <div class="cell">
+            <div class="cell-title">Депозит (демо)</div>
+            <div class="cell-controls">
+              <input id="depAmt" class="input" type="number" inputmode="decimal" placeholder="0" min="0" step="any" />
+              <button id="btnDeposit" class="btn primary">Зарахувати</button>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="cell-title">Вивід (демо)</div>
+            <div class="cell-controls col">
+              <input id="wdAddr" class="input" placeholder="TON адреса отримувача" />
+              <div class="row">
+                <input id="wdAmt" class="input" type="number" inputmode="decimal" placeholder="0" min="0" step="any" />
+                <div class="hint">Комісія 5%</div>
+              </div>
+              <div class="subtle">До виплати: <b><span id="wdNet">0</span> TON</b> • Ліміти: 500/день, 3000/місяць</div>
+              <button id="btnWithdraw" class="btn">Створити запит</button>
+            </div>
+          </div>
+          <div class="cell mono small">
+            Адреса для депозитів/виводів: <span class="code">UQDSVn65kPkE4XP40QE9icGdllYbyOA2EtJr08yiaqWB5O9-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-swap" aria-label="Swap">
+      <div class="section">
+        <div class="section-title">Обмін</div>
+        <div class="cells elevate">
+          <div class="cell">
+            <div class="cell-row">
+              <div class="muted">Ви обмінюєте</div>
+              <div class="muted">Баланс: <span id="swap-from-balance">0</span> <span id="swap-from-ticker">TON</span> <button id="swap-max" class="btn link small">Макс.</button></div>
+            </div>
+            <div class="cell-controls swap">
+              <input id="swap-from-amt" class="input big-input" type="number" inputmode="decimal" placeholder="0" min="0" step="any" />
+              <button id="swap-from-token" class="pill">
+                <img id="swap-from-icon" class="ico" src="" alt=""><span id="swap-from-name">TON</span> <span class="chev">›</span>
+              </button>
+            </div>
+            <div class="hint">$<span id="swap-from-usd">0.00</span></div>
+          </div>
+
+          <div class="cell center no-pad">
+            <button id="swap-switch" class="switch">↕</button>
+          </div>
+
+          <div class="cell">
+            <div class="cell-row">
+              <div class="muted">Ви отримуєте</div>
+              <div class="muted">—</div>
+            </div>
+            <div class="cell-controls swap">
+              <input id="swap-to-amt" class="input big-input" type="number" inputmode="decimal" placeholder="0" min="0" step="any" readonly />
+              <button id="swap-to-token" class="pill">
+                <img id="swap-to-icon" class="ico" src="" alt=""><span id="swap-to-name">USDT</span> <span class="chev">›</span>
+              </button>
+            </div>
+            <div class="hint">$<span id="swap-to-usd">0.00</span></div>
+          </div>
+
+          <div class="cell mini-grid">
+            <div><span class="muted">Rate</span><div id="swap-rate">—</div></div>
+            <div><span class="muted">Fee</span><div id="swap-fee">—</div></div>
+            <div><span class="muted">Route</span><div id="swap-route">Auto</div></div>
+          </div>
+
+          <div class="cell no-pad">
+            <button id="swap-btn" class="btn primary wide" disabled>Обміняти</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-pred" aria-label="Predictions">
+      <div class="section">
+        <div class="section-title">Прогнози TON/USD</div>
+        <div class="cells elevate">
+          <div class="cell">
+            <div class="seg">
+              <button class="seg-btn active" data-dir="above">Вище</button>
+              <button class="seg-btn" data-dir="below">Нижче</button>
+            </div>
+            <div class="cell-controls">
+              <input id="pred-amt" class="input" type="number" min="0" step="any" placeholder="Сума в TON" />
+              <select id="pred-exp" class="input">
+                <option value="1">1 хв</option>
+                <option value="3">3 хв</option>
+                <option value="5">5 хв</option>
+              </select>
+            </div>
+            <div class="subtle">Комісія 3% з суми ставки</div>
+            <button id="pred-open" class="btn primary wide">Поставити</button>
+          </div>
+
+          <div class="cell">
+            <div class="grid-2">
+              <div>Страйк: <b>$<span id="strike">—</span></b></div>
+              <div>Експірація: <b><span id="expiry">—</span></b></div>
+            </div>
+            <div class="grid-3 stats">
+              <div class="chip green">Пул Вище: <span id="poolA">0</span> TON</div>
+              <div class="chip red">Пул Нижче: <span id="poolB">0</span> TON</div>
+              <div class="chip">Ставок: <span id="betsN">0</span></div>
+            </div>
+            <div class="grid-2">
+              <button id="pred-settle" class="btn">Розрахувати</button>
+              <div>Ціна зараз: $<b id="nowPrice">—</b> • Результат: <b id="result">—</b></div>
+            </div>
+          </div>
+
+          <div class="cell">
+            <div class="table-head">Історія</div>
+            <div class="table">
+              <div class="t-row t-head"><div>Час</div><div>Сторона</div><div>Сума (TON)</div><div>Виплата (TON)</div></div>
+              <div id="histBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-admin" aria-label="Admin">
+      <div class="section">
+        <div class="section-title">Admin</div>
+        <div class="cells">
+          <div class="cell">
+            <div class="cell-title">Леджер</div>
+            <pre class="mono" id="dbgLedger"></pre>
+          </div>
+          <div class="cell">
+            <div class="cell-title">Ставки</div>
+            <pre class="mono" id="dbgBets"></pre>
+          </div>
+          <div class="cell no-pad">
+            <button id="admin-reset" class="btn danger wide">Очистити демо-дані</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="navigation" aria-label="bottom">
+    <button class="tablink active" data-target="wallet">Wallet</button>
+    <button class="tablink" data-target="swap">Swap</button>
+    <button class="tablink" data-target="pred">Predictions</button>
+    <button class="tablink" data-target="admin">Admin</button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
